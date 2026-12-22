@@ -197,6 +197,13 @@ describe('plugin', function()
       T.eq(bufnr, seen)
     end)
 
+    it("sets 'spelllang' from a // !TYPST spelllang directive", function()
+      local bufnr = H.buf({ '// !TYPST spelllang = de', '= Titel' })
+      T.eq('de', vim.bo[bufnr].spelllang)
+      local other = H.buf({ '= Title' })
+      T.eq(vim.go.spelllang, vim.bo[other].spelllang)
+    end)
+
     it('leaves a buffer of another filetype alone', function()
       local bufnr = H.buf({ 'print("hi")' }, { filetype = 'lua' })
       T.excludes(normal_lhss(bufnr), vim.g.maplocalleader .. 'l')

@@ -12,6 +12,22 @@ local augroup = vim.api.nvim_create_augroup('nvim-typst', { clear = true })
 local initialised = false
 local attached = {}
 
+--- Apply a `// !TYPST spelllang = ...` directive. It only sets
+--- 'spelllang'; whether to check spelling at all ('spell') stays the user's
+--- choice.
+---@param bufnr integer
+local function spelllang(bufnr)
+  local lang = require('nvim-typst.project').spelllang(bufnr)
+  if lang and lang ~= vim.bo[bufnr].spelllang then
+    local ok, err = pcall(function()
+      vim.bo[bufnr].spelllang = lang
+    end)
+    if not ok then
+      vim.notify('nvim-typst: invalid spelllang directive: ' .. tostring(err), vim.log.levels.WARN)
+    end
+  end
+end
+
 --- Buffer-local options on top of Neovim's own `ftplugin/typst.vim`, which
 --- already sets 'commentstring', 'comments' and 'suffixesadd'.
 ---@param bufnr integer
@@ -25,6 +41,7 @@ local function buffer_options(bufnr)
     vim.bo[bufnr].shiftwidth = width
     vim.bo[bufnr].softtabstop = width
   end
+  spelllang(bufnr)
 end
 
 --- Is there a `highlights` query for the `typst` parser?
@@ -88,6 +105,8 @@ function M.attach(bufnr)
     buffer = bufnr,
     desc = 'nvim-typst: compile on save',
     callback = function()
+      -- An edited `// !TYPST spelllang` directive applies once saved.
+      spelllang(bufnr)
       if not config.get('compiler', 'build_on_save') then
         return
       end

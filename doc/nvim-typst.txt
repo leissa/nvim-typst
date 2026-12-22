@@ -399,6 +399,16 @@ only reads files inside the root, and resolves absolute paths such as
 `/figures/a.svg` against it. The compiler runs there and tinymist is rooted
 there too.
 
+                                                    *nvim-typst-spelllang*
+A directive in the first or last five lines sets 'spelllang': >typst
+    // !TYPST spelllang = de
+<The buffer's own directive comes first, then that of its main file, so the
+chapters of a German thesis are checked in German without repeating it, and
+one English chapter may say otherwise. Several languages are separated by
+commas (`en, de`); the value is lowercased, so TeXstudio's `de_DE` works too.
+Only 'spelllang' is set: turn on 'spell' yourself. The directive is read
+when the buffer is attached and again when it is written.
+
 ==============================================================================
 8. COMPILER                                              *nvim-typst-compiler*
 
@@ -1145,7 +1155,7 @@ replaced by `Typst`. Where Typst differs:
   - The main file directive is `// !TYPST main = ...`, and `b:typst_main`
     replaces `b:tex_main`. `// !TYPST out_dir = ...` sets the output
     directory of one document, `// !TYPST lsp = off` keeps tinymist away
-    from it.
+    from it, and `// !TYPST spelllang = ...` sets its 'spelllang'.
   - `root_markers` is new: Typst's `--root` has no LaTeX counterpart.
   - The quickfix levels are `error` and `warning`; typst has no info level.
   - Typst has no environments, so the `e` text objects, `dse`/`cse` and

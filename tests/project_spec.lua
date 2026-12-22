@@ -177,6 +177,18 @@ describe('project', function()
       T.eq(true, project_mod.get(open(b)).lsp)
     end)
 
+    it('reads the spelllang directive from the buffer, else from its main file', function()
+      local main =
+        H.write(dir .. '/main.typ', { '// !TYPST spelllang = de_DE, en_US', '#include "a.typ"', '#include "b.typ"' })
+      local a = H.write(dir .. '/a.typ', 'x')
+      local b = H.write(dir .. '/b.typ', { '= B', '// !TYPST spelllang = en' })
+      local c = H.write(dir .. '/c.typ', 'x')
+      T.eq('de_de,en_us', project_mod.spelllang(open(main)))
+      T.eq('de_de,en_us', project_mod.spelllang(open(a)))
+      T.eq('en', project_mod.spelllang(open(b)))
+      T.eq(nil, project_mod.spelllang(open(c)))
+    end)
+
     it('redetects after invalidate and forget', function()
       local file = H.write(dir .. '/x.typ', '')
       local bufnr = open(file)

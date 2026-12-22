@@ -41,6 +41,13 @@ local LSP_PATTERNS = {
   '^%s*//%s*!%s*[Tt][Yy][Pp][Ss][Tt]%s+lsp%s*=%s*(.-)%s*$',
 }
 
+--- `// !TYPST spelllang = de`: 'spelllang' for one document, like
+--- TeXstudio's `% !TeX spellcheck = de_DE`. A file's own directive wins over
+--- that of its main file, so a chapter may be in another language.
+local SPELLLANG_PATTERNS = {
+  '^%s*//%s*!%s*[Tt][Yy][Pp][Ss][Tt]%s+spelllang%s*=%s*(.-)%s*$',
+}
+
 --- How far up the directory tree the main file is searched for.
 local MAX_LEVELS = 5
 
@@ -351,6 +358,23 @@ function M.get(bufnr)
     end
   end
   return M.projects[main]
+end
+
+--- The 'spelllang' a `// !TYPST spelllang = ...` directive asks for: that of
+--- the buffer itself, or else that of its main file. Spaces after commas are
+--- dropped and the value is lowercased, so `de_DE, en_US` gives `de_de,en_us`.
+---@param bufnr integer|nil
+---@return string|nil
+function M.spelllang(bufnr)
+  bufnr = (bufnr == nil or bufnr == 0) and vim.api.nvim_get_current_buf() or bufnr
+  local value = match_directive(directive_lines(bufnr), SPELLLANG_PATTERNS)
+  if not value then
+    local main = M.get(bufnr).main
+    if main ~= vim.api.nvim_buf_get_name(bufnr) and main ~= '' then
+      value = match_directive(file_directive_lines(main), SPELLLANG_PATTERNS)
+    end
+  end
+  return value and value:gsub('%s*,%s*', ','):lower() or nil
 end
 
 --- Drop cached detection for `bufnr` and redetect on next access.
